@@ -1,0 +1,42 @@
+-- Core tables. Safe to run more than once.
+CREATE TABLE IF NOT EXISTS departments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  code VARCHAR(12) NOT NULL UNIQUE,
+  telegram_chat_id BIGINT NULL,
+  active TINYINT NOT NULL DEFAULT 1,
+  sort INT NOT NULL DEFAULT 100
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  telegram_id BIGINT NOT NULL UNIQUE,
+  full_name VARCHAR(100) NOT NULL,
+  phone VARCHAR(32) NULL,
+  department_id INT UNSIGNED NULL,
+  role VARCHAR(12) NOT NULL DEFAULT 'staff',
+  status VARCHAR(12) NOT NULL DEFAULT 'pending',
+  approved_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  last_seen_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE INDEX idx_users_dept ON users (department_id, status);
+
+CREATE TABLE IF NOT EXISTS reg_sessions (
+  telegram_id BIGINT NOT NULL PRIMARY KEY,
+  phone VARCHAR(32) NULL,
+  department_id INT UNSIGNED NULL,
+  step VARCHAR(12) NOT NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS activity_log (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  action VARCHAR(40) NOT NULL,
+  entity VARCHAR(30) NOT NULL DEFAULT '',
+  entity_id INT UNSIGNED NULL,
+  detail VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE INDEX idx_log_created ON activity_log (created_at);
